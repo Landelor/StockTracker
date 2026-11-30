@@ -4,6 +4,8 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
+using Glasswork;
+using Glasswork.Backend;
 using Lumina.Excel.Sheets;
 
 namespace StockTracker.Windows;
@@ -20,19 +22,22 @@ public sealed partial class MainWindow : Window, IDisposable
 
     private readonly record struct ItemChoice(uint Id, string Name);
 
+    private const float WindowRadius = 20f;
+
     private readonly Plugin plugin;
     private readonly List<ItemChoice> items = [];
     private readonly WindowSizeConstraints expandedConstraints;
     private MainTab activeTab = MainTab.Dashboard;
     private bool headerCollapsed;
     private bool resizeLocked;
-    private IDisposable? chrome;
+    private IDisposable? windowStyle;
     private Vector2? manualSize;
 
     public MainWindow(Plugin plugin) : base("StockTracker###StockTrackerMain")
     {
         this.plugin = plugin;
-        Flags |= ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse;
+        Flags |= ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse
+                 | ImGuiWindowFlags.NoBackground;
         expandedConstraints = new WindowSizeConstraints
         {
             MinimumSize = new Vector2(760, 560),
@@ -103,21 +108,27 @@ public sealed partial class MainWindow : Window, IDisposable
             }
         }
 
-        // Chrome must be pushed in PreDraw/popped in PostDraw, never Draw() - ImGui.Begin() (which
-        // paints the window's background/border) runs between the two, so pushing in Draw() is one
-        // call too late. See the dalamud-adt-ui-kit skill / AutoMarket's MainWindow for the history.
-        chrome = Adt.AdtStyling.PushChrome(Vector2.Zero);
+        // Style vars must be pushed in PreDraw/popped in PostDraw, never Draw() - ImGui.Begin()
+        // (which paints the window's border) runs between the two, so pushing in Draw() is one
+        // call too late. See the dalamud-adt-ui-kit skill / AutoMarket's MainWindow for the
+        // history. Glasswork's own glass fill is drawn inside Draw(), right after Begin returns,
+        // per its "glass behind the window" guide - the rounding has to agree with that call.
+        var scale = Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale;
+        windowStyle = ImRaii.PushStyle(ImGuiStyleVar.WindowRounding, WindowRadius * scale)
+            .Push(ImGuiStyleVar.WindowBorderSize, 0f)
+            .Push(ImGuiStyleVar.WindowPadding, Vector2.Zero);
     }
 
     public override void PostDraw()
     {
-        chrome?.Dispose();
-        chrome = null;
+        windowStyle?.Dispose();
+        windowStyle = null;
         base.PostDraw();
     }
 
     public override void Draw()
     {
+        plugin.GlassHost.DrawWindowBackground(WindowRadius, plugin.Config.GlassAmount, plugin.GlassHost.Look.IsLight);
         DrawContent();
         if (!headerCollapsed && !resizeLocked)
             DrawResizeHandles();
@@ -172,7 +183,8 @@ public sealed partial class MainWindow : Window, IDisposable
         if (!hovered && !active)
             return;
 
-        var color = ImGui.GetColorU32(Adt.AdtStyling.WithAlpha(Adt.AdtStyling.AccentTeal, active ? 1f : 0.65f));
+        var look = plugin.GlassHost.Look;
+        var color = ImGui.GetColorU32(ColorVec(look.Accent, active ? 1f : 0.65f));
         var dl = ImGui.GetWindowDrawList();
         var mid = pos + size * 0.5f;
         var thickness = 2f * scale;
@@ -208,7 +220,8 @@ public sealed partial class MainWindow : Window, IDisposable
             manualSize = Vector2.Clamp(next, expandedConstraints.MinimumSize, expandedConstraints.MaximumSize);
         }
 
-        var color = ImGui.GetColorU32(Adt.AdtStyling.WithAlpha(Adt.AdtStyling.AccentTeal, active ? 1f : hovered ? 0.85f : 0.45f));
+        var look = plugin.GlassHost.Look;
+        var color = ImGui.GetColorU32(ColorVec(look.Accent, active ? 1f : hovered ? 0.85f : 0.45f));
         var dl = ImGui.GetWindowDrawList();
         var anchor = corner - new Vector2(padding, padding);
         for (var line = 1; line <= 3; line++)
@@ -272,13 +285,18 @@ public sealed partial class MainWindow : Window, IDisposable
 
     private static void DrawPluginStatus(string name, (bool Installed, bool Loaded) state, bool required)
     {
+        var look = Frame.Look;
         var (color, text) = state switch
         {
-            { Loaded: true } => (Adt.AdtStyling.AccentMint, "loaded"),
-            { Installed: true } => (Adt.AdtStyling.AccentAmber, "installed, disabled"),
-            _ when required => (Adt.AdtStyling.AccentRose, "missing, required"),
-            _ => (Adt.AdtStyling.TextMuted, "not installed, optional"),
+            { Loaded: true } => (look.Success, "loaded"),
+            { Installed: true } => (look.Warning, "installed, disabled"),
+            _ when required => (look.Destructive, "missing, required"),
+            _ => (look.TertiaryLabel, "not installed, optional"),
         };
-        Adt.AdtChip.Draw($"{name}: {text}", color);
+        Gw.Row(name, value: text, iconTint: color, chevron: false, id: $"##st_dep_{name}");
     }
+
+    /// <summary>Converts a Glasswork <see cref="Color"/> token into an ImGui-friendly Vector4, with an alpha override.</summary>
+    internal static Vector4 ColorVec(Color color, float? alpha = null)
+        => alpha is { } a ? color.WithAlpha(a).ToVector4() : color.ToVector4();
 }

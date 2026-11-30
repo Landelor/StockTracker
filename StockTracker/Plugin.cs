@@ -8,6 +8,8 @@ using Dalamud.Interface.Windowing;
 using Dalamud.IoC;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
+using Glasswork;
+using Glasswork.Dalamud;
 
 namespace StockTracker;
 
@@ -31,6 +33,9 @@ public sealed partial class Plugin : IDalamudPlugin
     internal Configuration Config { get; }
     internal AllaganToolsIpc AllaganTools { get; }
 
+    /// <summary>The Glasswork (https://gitlab.com/grindless/ffxiv-glasswork) UI toolkit host - one per plugin.</summary>
+    internal GlassworkHost GlassHost { get; }
+
     public Plugin()
     {
         configPath = Path.Combine(PluginInterface.GetPluginConfigDirectory(), "config.json");
@@ -38,7 +43,11 @@ public sealed partial class Plugin : IDalamudPlugin
         AllaganTools = new AllaganToolsIpc();
         contextMenuService = new ContextMenuService(this);
 
-        Windows.Adt.AdtFonts.Initialize(PluginInterface.UiBuilder);
+        GlassHost = new GlassworkHost(PluginInterface, Log)
+        {
+            Look = Look.TryFromName(Config.LookName, out var savedLook) ? savedLook! : Look.Eorzea(),
+        };
+
         mainWindow = new MainWindow(this);
         windowSystem.AddWindow(mainWindow);
 
@@ -46,7 +55,7 @@ public sealed partial class Plugin : IDalamudPlugin
         CommandManager.AddHandler(CommandName, command);
         CommandManager.AddHandler(ShortCommandName, command);
 
-        PluginInterface.UiBuilder.Draw += windowSystem.Draw;
+        PluginInterface.UiBuilder.Draw += OnDraw;
         PluginInterface.UiBuilder.OpenMainUi += OpenMainUi;
         PluginInterface.UiBuilder.OpenConfigUi += OpenMainUi;
         Framework.Update += OnFrameworkUpdate;
@@ -63,7 +72,7 @@ public sealed partial class Plugin : IDalamudPlugin
 
     public void Dispose()
     {
-        PluginInterface.UiBuilder.Draw -= windowSystem.Draw;
+        PluginInterface.UiBuilder.Draw -= OnDraw;
         PluginInterface.UiBuilder.OpenMainUi -= OpenMainUi;
         PluginInterface.UiBuilder.OpenConfigUi -= OpenMainUi;
         Framework.Update -= OnFrameworkUpdate;
@@ -72,7 +81,14 @@ public sealed partial class Plugin : IDalamudPlugin
         windowSystem.RemoveAllWindows();
         mainWindow.Dispose();
         contextMenuService.Dispose();
-        Windows.Adt.AdtFonts.Dispose();
+        GlassHost.Dispose();
+    }
+
+    private void OnDraw()
+    {
+        GlassHost.BeginFrame();
+        windowSystem.Draw();
+        GlassHost.EndFrame();
     }
 
     private void OnCommand(string command, string args) => mainWindow.Open();

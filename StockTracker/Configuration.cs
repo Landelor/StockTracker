@@ -39,6 +39,14 @@ public sealed class Configuration
     public float? WindowLockedWidth { get; set; }
     public float? WindowLockedHeight { get; set; }
 
+    /// <summary>
+    /// The Glasswork (https://gitlab.com/grindless/ffxiv-glasswork) Look name driving the whole
+    /// UI's theme, and the clear-to-tinted glass amount for the window body. Persisted so a
+    /// player's choice on the Settings tab survives a plugin reload.
+    /// </summary>
+    public string LookName { get; set; } = "eorzea";
+    public float GlassAmount { get; set; } = 0.5f;
+
     public static Configuration Load(string path)
     {
         try

@@ -13,6 +13,37 @@
         "requested": "[1.2.39, )",
         "resolved": "1.2.39",
         "contentHash": "fcFN01tDTIQqDuTwr1jUQK/geofiwjG5DycJQOnC72i1SsLAk1ELe+apBOuZ11UMQG8YKFZG1FgvjZPbqHyatg=="
+      },
+      "Glasswork.Dalamud": {
+        "type": "Direct",
+        "requested": "[0.1.0-beta.5, )",
+        "resolved": "0.1.0-beta.5",
+        "contentHash": "MQ/F036hQx+7TUG1dH/nNC9YIS1EV/lvzgcZaETWs4BKdCEifvZeYeRbfn7fapCAWhJGAOQGKjEQUwXarTSAsw==",
+        "dependencies": {
+          "Glasswork.Backend": "0.1.0-beta.5"
+        }
+      },
+      "Glasswork": {
+        "type": "Transitive",
+        "resolved": "0.1.0-beta.5",
+        "contentHash": "Ttts7F4DrubOZDcttYGelGwCBchk5mcdtdSPBFH/uqosJZQiq4YN6uQM2mGjZ4v3bBDJVli5ERTjew9OxG5yww=="
+      },
+      "Glasswork.Backend": {
+        "type": "Transitive",
+        "resolved": "0.1.0-beta.5",
+        "contentHash": "abgAIo5k0L5gEk2r3bW7fnoVI1Ki9CfGYb9vc/16puyNXpe3DS6UHMfmu8ZfGW2PMmfJ5tbdUJ0218P+LY5C0Q==",
+        "dependencies": {
+          "Glasswork": "0.1.0-beta.5",
+          "Glasswork.Glass": "0.1.0-beta.5"
+        }
+      },
+      "Glasswork.Glass": {
+        "type": "Transitive",
+        "resolved": "0.1.0-beta.5",
+        "contentHash": "tml2W5qq17kVkmk+kgwUvDjC2PqVS/F2bv2RezJiO4R7aGQ7NVEE1u2EYYBSgpVN3VDA+abX3Ux2IjLoFs0MhA==",
+        "dependencies": {
+          "Glasswork": "0.1.0-beta.5"
+        }
       }
     }
   }
