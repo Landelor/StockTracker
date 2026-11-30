@@ -58,7 +58,7 @@ public sealed partial class MainWindow
 
             Gw.BeginRow("Look"u8, $"One of {LookNames.Length} built-in Glasswork themes - every control, card and the window's glass draw from it.");
             ImGui.SetNextItemWidth(220f * Frame.Scale);
-            if (Gw.ComboBox(ref lookIndex, LookDisplayNames, "##st_look"u8, filter: true, filterHint: "Search looks..."u8))
+            if (Gw.ComboBox(ref lookIndex, LookDisplayNames, filter: true, filterHint: "Search looks..."u8))
             {
                 if (Look.TryFromName(LookNames[lookIndex], out var chosen))
                 {

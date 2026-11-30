@@ -71,7 +71,7 @@ public sealed partial class MainWindow
         Gw.BeginRow("Name"u8);
         var name = list.Name;
         ImGui.SetNextItemWidth(220f * Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale);
-        if (Gw.TextField(ref name, label: "##st_list_rename"u8) && name.Length > 0)
+        if (Gw.TextField(ref name) && name.Length > 0)
         {
             list.Name = name;
             plugin.SaveConfig();

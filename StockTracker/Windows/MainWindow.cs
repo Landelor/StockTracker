@@ -81,10 +81,13 @@ public sealed partial class MainWindow : Window, IDisposable
         // own drags stick) snapped straight back to the old size. Toggling the resize lock re-primes
         // ImGui's native hit-test and made this surface reliably, but the underlying conflict was
         // always there - only our own InvisibleButton-based handles may ever change this window's size.
+        // Locking also forbids moving: without NoMove, a window without a title bar is still
+        // draggable by its body in plain ImGui, which "Lock position and size" must actually stop.
         Flags |= ImGuiWindowFlags.NoResize;
+        Flags = resizeLocked ? Flags | ImGuiWindowFlags.NoMove : Flags & ~ImGuiWindowFlags.NoMove;
         if (headerCollapsed)
         {
-            var collapsedHeight = (HeaderHeight + 8f) * Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale;
+            var collapsedHeight = (headerHeight + 8f) * Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale;
             SizeConstraints = new WindowSizeConstraints
             {
                 MinimumSize = new Vector2(320, collapsedHeight),
@@ -151,7 +154,7 @@ public sealed partial class MainWindow : Window, IDisposable
         var windowPos = ImGui.GetWindowPos();
         var windowSize = ImGui.GetWindowSize();
         var corner = windowPos + windowSize;
-        var headerClearance = (HeaderHeight + 8f) * scale;
+        var headerClearance = (headerHeight + 8f) * scale;
 
         DrawEdgeHandle("##st_resize_right", new Vector2(corner.X - hit, windowPos.Y + headerClearance),
             new Vector2(hit, Math.Max(1f, windowSize.Y - headerClearance - hit)), horizontal: true);
