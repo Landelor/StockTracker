@@ -137,7 +137,8 @@ public sealed partial class MainWindow
             }
         }
 
-        Gw.Stepper(ref form.TargetQuantity, 1, 9999, 1, "Target qty"u8);
+        Gw.Text($"Target quantity: {form.TargetQuantity}", TextRole.Footnote, plugin.GlassHost.Look.SecondaryLabel);
+        Gw.Stepper(ref form.TargetQuantity, 1, 9999, 1, "##st_add_target_qty"u8);
 
         var canAdd = form.Selected is not null;
         ImGui.BeginDisabled(!canAdd);
@@ -172,7 +173,7 @@ public sealed partial class MainWindow
             return;
 
         Gw.TableColumn("Item"u8, 2f);
-        Gw.TableColumn("Target"u8, 110f, stretch: false);
+        Gw.TableColumn("Target"u8, 150f, stretch: false);
         Gw.TableColumn("Current (all retainers)"u8, 1f);
         Gw.TableColumn(""u8, 44f, stretch: false);
         Gw.TableHeaders();
@@ -190,7 +191,7 @@ public sealed partial class MainWindow
 
             Gw.TableCell();
             var target = (int)item.TargetQuantity;
-            if (Gw.Stepper(ref target, 1, 9999, 1, $"##target_{list.Id}_{item.ItemId}"))
+            if (Gw.Stepper(ref target, 1, 9999, 1, $"{target}##target_{list.Id}_{item.ItemId}"))
                 SetTargetQuantity(item, (uint)target);
 
             Gw.TableCell();
