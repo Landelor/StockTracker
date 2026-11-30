@@ -25,8 +25,9 @@ public sealed partial class MainWindow
         addItemForms.TryGetValue(listId, out var state) ? state : addItemForms[listId] = new AddItemFormState();
 
     /// <summary>
-    /// Every saved list, each in its own Glasswork card section - makes it easy to glance over
-    /// several lists at once rather than flipping between tabs.
+    /// Every saved list, each in its own Glasswork card section with a collapsible tree node for
+    /// its header - makes it easy to glance over several lists at once, or fold away the ones
+    /// you are not working on, rather than flipping between tabs.
     /// </summary>
     private void DrawTrackedItemsTab()
     {
@@ -46,12 +47,16 @@ public sealed partial class MainWindow
         {
             ImGui.PushID(list.Id.ToString());
 
-            var header = list.Enabled ? $"{list.Name} ({list.Items.Count})" : $"{list.Name} ({list.Items.Count}) - disabled";
-            if (Gw.BeginSection(header))
+            if (Gw.BeginSection())
             {
-                DrawListControls(list, plugin.Config.Lists.Count > 1, () => toDelete = list);
-                DrawAddItemForm(list);
-                DrawTrackedItemsTable(list);
+                var trailing = list.Enabled ? $"{list.Items.Count} item(s)" : $"{list.Items.Count} item(s) - disabled";
+                if (Gw.TreeNode($"{list.Name}##st_list_node", defaultOpen: true, trailing: trailing))
+                {
+                    DrawListControls(list, plugin.Config.Lists.Count > 1, () => toDelete = list);
+                    DrawAddItemForm(list);
+                    DrawTrackedItemsTable(list);
+                    Gw.TreePop();
+                }
             }
 
             Gw.EndSection();
