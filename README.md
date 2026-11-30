@@ -16,7 +16,8 @@ items you craft and sell, and tells you which ones have sold out and need to be 
 - Optionally adds a right-click entry to the **Crafting Log** to add the selected recipe
   straight to a list (toggle in Settings).
 - **Export** the Needs Recraft list directly to [Artisan's](https://github.com/Askareth/Artisan)
-  crafting list format via the clipboard.
+  crafting list format, or to [GatherBuddy Reborn's](https://github.com/FFXIV-CombatReborn/GatherBuddyReborn)
+  Vulcan crafter, via the clipboard.
 
 ## Requirements
 
@@ -25,6 +26,8 @@ items you craft and sell, and tells you which ones have sold out and need to be 
   required for retainer market listing data
 - [Artisan](https://github.com/Askareth/Artisan) — optional, only needed if you want to
   use the "Export to Artisan" button
+- [GatherBuddy Reborn](https://github.com/FFXIV-CombatReborn/GatherBuddyReborn) — optional,
+  only needed if you want to use the "Export to GatherBuddy" button
 
 ## Installation
 
@@ -55,7 +58,7 @@ From the window you can:
 - **Dashboard** — overview of tracked lists and their status.
 - **Tracked Items** — add/remove items and set target stock quantities per list.
 - **Needs Recraft** — items currently below their target stock; export the list to
-  Artisan's crafting list format via the clipboard.
+  Artisan's or GatherBuddy Reborn's crafting list format via the clipboard.
 - **Settings** — configure options, including enabling the Crafting Log right-click
   "add to list" context menu entry.
 

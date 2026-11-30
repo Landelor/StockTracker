@@ -11,6 +11,7 @@ namespace StockTracker.Windows;
 public sealed partial class MainWindow
 {
     private string? artisanExportStatus;
+    private string? gatherBuddyExportStatus;
 
     private void DrawNeedsRecraftTab()
     {
@@ -97,8 +98,14 @@ public sealed partial class MainWindow
         if (Gw.Button("Export to Artisan with Subcrafts"u8, ButtonStyle.Tinted))
             CopyArtisanExport(ArtisanExport.BuildWithSubcrafts($"StockTracker Recraft (Subcrafts) {DateTime.Now:yyyy-MM-dd HH:mm}", Deficits()));
 
+        ImGui.SameLine();
+        if (Gw.Button("Export to GatherBuddy"u8, ButtonStyle.Tinted))
+            CopyGatherBuddyExport(GatherBuddyExport.Build($"StockTracker Recraft {DateTime.Now:yyyy-MM-dd HH:mm}", Deficits()));
+
         if (artisanExportStatus is not null)
             Gw.Text(artisanExportStatus, TextRole.Footnote, plugin.GlassHost.Look.Success);
+        if (gatherBuddyExportStatus is not null)
+            Gw.Text(gatherBuddyExportStatus, TextRole.Footnote, plugin.GlassHost.Look.Success);
     }
 
     private void CopyArtisanExport(ArtisanExport.ExportResult result)
@@ -107,5 +114,20 @@ public sealed partial class MainWindow
         artisanExportStatus = result.SkippedCount > 0
             ? $"Copied {result.ExportedCount} item(s) \u2014 {result.SkippedCount} skipped (no known recipe). Paste into Artisan's \"Import List From Clipboard\" button."
             : $"Copied {result.ExportedCount} item(s) to the clipboard. Paste into Artisan's \"Import List From Clipboard (Artisan Export)\" button.";
+    }
+
+    /// <summary>
+    /// Copies every currently-visible "needs recraft" item to the clipboard as a base64-encoded
+    /// GatherBuddy Reborn crafting list (see GatherBuddyExport) - paste it straight into the
+    /// Vulcan crafter's "Import List" button on its Crafting Lists tab. Each item's craft count
+    /// is its stock deficit (target - current), converted from item count to recipe-run count by
+    /// GatherBuddyExport, the same way the Artisan export does.
+    /// </summary>
+    private void CopyGatherBuddyExport(GatherBuddyExport.ExportResult result)
+    {
+        ImGui.SetClipboardText(result.Base64);
+        gatherBuddyExportStatus = result.SkippedCount > 0
+            ? $"Copied {result.ExportedCount} item(s) \u2014 {result.SkippedCount} skipped (no known recipe). Paste into GatherBuddy Reborn's Vulcan crafter \"Import List\" button."
+            : $"Copied {result.ExportedCount} item(s) to the clipboard. Paste into GatherBuddy Reborn's Vulcan crafter \"Import List\" button.";
     }
 }
