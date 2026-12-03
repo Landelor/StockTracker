@@ -29,6 +29,12 @@ public sealed class TrackedList
     public string Name { get; set; } = "New List";
     public bool Enabled { get; set; } = true;
     public List<TrackedItem> Items { get; set; } = [];
+
+    /// <summary>
+    /// Whether this list's card is expanded on the Tracked Items tab. Persisted so a collapsed
+    /// list stays collapsed across a plugin reload or game restart, not just within one session.
+    /// </summary>
+    public bool Expanded { get; set; } = true;
 }
 
 /// <summary>

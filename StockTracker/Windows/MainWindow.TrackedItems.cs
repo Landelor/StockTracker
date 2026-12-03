@@ -50,7 +50,19 @@ public sealed partial class MainWindow
             if (Gw.BeginSection())
             {
                 var trailing = list.Enabled ? $"{list.Items.Count} item(s)" : $"{list.Items.Count} item(s) - disabled";
-                if (Gw.TreeNode($"{list.Name}##st_list_node", defaultOpen: true, trailing: trailing))
+
+                // Seed ImGui's own open/closed storage from the persisted value once per session;
+                // ImGuiCond.Once only ever wins on the very first call for this id, so every click
+                // afterwards is handled entirely by ImGui itself for the rest of the session.
+                ImGui.SetNextItemOpen(list.Expanded, ImGuiCond.Once);
+                var expanded = Gw.TreeNode($"{list.Name}##st_list_node", defaultOpen: list.Expanded, trailing: trailing);
+                if (expanded != list.Expanded)
+                {
+                    list.Expanded = expanded;
+                    plugin.SaveConfig();
+                }
+
+                if (expanded)
                 {
                     DrawListControls(list, plugin.Config.Lists.Count > 1, () => toDelete = list);
                     DrawAddItemForm(list);
